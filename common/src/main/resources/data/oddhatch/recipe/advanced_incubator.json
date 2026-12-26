@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ONO",
+    "DID",
+    "BFB"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "N": "minecraft:netherite_ingot",
+    "D": "minecraft:diamond_block",
+    "I": "oddhatch:incubator",
+    "B": "minecraft:blaze_rod",
+    "F": "minecraft:blast_furnace"
+  },
+  "result": {
+    "id": "oddhatch:advanced_incubator",
+    "count": 1
+  }
+}

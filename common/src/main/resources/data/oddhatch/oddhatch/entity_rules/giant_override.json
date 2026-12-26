@@ -1,0 +1,11 @@
+{
+  "entity": "minecraft:giant",
+  "tameable": true,
+  "boss": false,
+  "exclude_from_natural_pool": true,
+  "scale_override": 0.25,
+  "hatch_time_multiplier": 1.5,
+  "variants": ["giant_rare"],
+  "acquisition_note": "oddhatch.acquisition.giant",
+  "priority": 100
+}

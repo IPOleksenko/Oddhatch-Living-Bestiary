@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": { "cross": "oddhatch:block/kinberry_bush_stage0" }
+}

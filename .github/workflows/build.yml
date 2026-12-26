@@ -1,0 +1,196 @@
+name: Build Oddhatch
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    # Periodically check for newly released Minecraft / Fabric / Forge versions.
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      mc_versions:
+        description: "Optional comma-separated MC versions (leave blank to auto-discover all 26.1+)"
+        required: false
+        type: string
+        default: ""
+      loaders:
+        description: "Loaders to build (comma-separated: fabric,forge)"
+        required: false
+        type: string
+        default: "fabric,forge"
+      include_prerelease:
+        description: "Include non-release versions if present in Mojang manifest"
+        required: false
+        type: boolean
+        default: false
+      fail_on_future:
+        description: "Fail the workflow if a newly discovered future MC version fails to compile"
+        required: false
+        type: boolean
+        default: false
+      java_version:
+        description: "JDK version to use for builds"
+        required: false
+        type: string
+        default: "25"
+      gradle_version:
+        description: "Gradle version to use for builds"
+        required: false
+        type: string
+        default: "9.9.3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oddhatch-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: ${{ inputs.java_version || '25' }}
+  GRADLE_VERSION: ${{ inputs.gradle_version || '9.9.3' }}
+
+jobs:
+  core:
+    name: Build core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Build core module
+        run: gradle -p core build --no-daemon
+
+  discover:
+    name: Discover MC 26.1+ matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.scan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve Minecraft, Fabric, and Forge versions
+        id: scan
+        shell: bash
+        env:
+          INPUT_MC_VERSIONS: ${{ inputs.mc_versions }}
+          INPUT_LOADERS: ${{ inputs.loaders || 'fabric,forge' }}
+          INPUT_INCLUDE_PRERELEASE: ${{ inputs.include_prerelease }}
+          INPUT_FAIL_ON_FUTURE: ${{ inputs.fail_on_future }}
+        run: |
+          ARGS=(--min-version 26.1 --loaders "${INPUT_LOADERS}" --summary-file "$RUNNER_TEMP/matrix-summary.md")
+          if [ -n "${INPUT_MC_VERSIONS}" ]; then
+            ARGS+=(--mc-versions "${INPUT_MC_VERSIONS}")
+          fi
+          if [ "${INPUT_INCLUDE_PRERELEASE}" = "true" ]; then
+            ARGS+=(--include-prerelease)
+          fi
+          if [ "${INPUT_FAIL_ON_FUTURE}" = "true" ]; then
+            ARGS+=(--fail-on-future)
+          fi
+          MATRIX="$(python3 tools/discover_versions.py "${ARGS[@]}")"
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/matrix-summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build ${{ matrix.loader }} MC ${{ matrix.mc }}
+    needs: [core, discover]
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.allow_fail }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Build Fabric JAR
+        if: matrix.loader == 'fabric'
+        run: >
+          gradle -p fabric build
+          -PmcVersion="${{ matrix.mc }}"
+          -PtierOverride="${{ matrix.tier }}"
+          -PfabricLoaderVersion="${{ matrix.fabric_loader }}"
+          -PfabricApiVersion="${{ matrix.fabric_api }}"
+          --no-daemon
+
+      - name: Build Forge JAR
+        if: matrix.loader == 'forge'
+        run: >
+          gradle -p forge build
+          -PmcVersion="${{ matrix.mc }}"
+          -PtierOverride="${{ matrix.tier }}"
+          -PforgeVersion="${{ matrix.forge }}"
+          --no-daemon
+
+      - name: Verify release JAR contents
+        shell: python
+        run: |
+          import glob, sys, zipfile
+          pattern = "${{ matrix.loader }}/build/libs/*.jar"
+          jars = sorted(glob.glob(pattern))
+          if not jars:
+              sys.exit(f"No jars matched {pattern}")
+          forbidden = ("OddhatchShowcaseRunner", "OddhatchCommands", "ru_ru.json")
+          for jar in jars:
+              with zipfile.ZipFile(jar) as zf:
+                  bad = [n for n in zf.namelist() if any(tok in n for tok in forbidden)]
+                  if bad:
+                      sys.exit(f"Forbidden entries in {jar}: {bad}")
+              print(f"Verified {jar}")
+
+      - name: Upload built JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddhatch-${{ matrix.loader }}-mc${{ matrix.mc }}
+          path: ${{ matrix.loader }}/build/libs/*.jar
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [core, build]
+    if: ${{ !cancelled() && needs.core.result == 'success' && needs.build.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Flatten release files
+        shell: bash
+        run: |
+          mkdir -p dist
+          find release-artifacts -type f -name "*.jar" -exec cp {} dist/ \;
+          ls -la dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*

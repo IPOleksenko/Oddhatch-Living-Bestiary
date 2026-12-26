@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:egg",
+    "minecraft:feather",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "oddhatch:living_bestiary",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "GHG",
+    "PPP"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:glass",
+    "H": "minecraft:hay_block",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "oddhatch:incubator",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BIB",
+    "BKB",
+    "PPP"
+  ],
+  "key": {
+    "B": "minecraft:iron_bars",
+    "I": "minecraft:iron_ingot",
+    "K": "oddhatch:kinberry",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "oddhatch:pet_cage",
+    "count": 1
+  }
+}

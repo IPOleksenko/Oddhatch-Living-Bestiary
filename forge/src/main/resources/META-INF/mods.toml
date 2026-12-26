@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[62,)"
+license="MIT"
+
+[[mods]]
+modId="oddhatch"
+version="${version}"
+displayName="Oddhatch: Living Bestiary"
+authors="IPOleksenko"
+logoFile="assets/oddhatch/icon.png"
+description='''
+Hatch Odd Eggs to tame any mob, raise passive juveniles, breed them with Kinberries, and track discoveries and variants in the Living Bestiary.
+'''
+
+[[dependencies.oddhatch]]
+modId="forge"
+mandatory=true
+versionRange="[62,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.oddhatch]]
+modId="minecraft"
+mandatory=true
+versionRange="[${mcMin},)"
+ordering="NONE"
+side="BOTH"

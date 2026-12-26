@@ -1,0 +1,14 @@
+{
+  "entity": "minecraft:warden",
+  "tameable": true,
+  "boss": true,
+  "exclude_from_natural_pool": true,
+  "scale_override": 0.25,
+  "hatch_time_multiplier": 1.25,
+  "custom_acquisition": {
+    "type": "loot_table",
+    "source_id": "minecraft:chests/ancient_city",
+    "chance": 0.04
+  },
+  "priority": 100
+}

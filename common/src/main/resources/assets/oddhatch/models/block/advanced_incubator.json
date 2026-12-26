@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": {
+      "force_translucent": true,
+      "sprite": "oddhatch:block/advanced_incubator_side"
+    },
+    "top": {
+      "force_translucent": true,
+      "sprite": "oddhatch:block/advanced_incubator_top"
+    },
+    "bottom": "oddhatch:block/advanced_incubator_bottom"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "oddhatch:block/egg_recycler_side",
+    "top": "oddhatch:block/egg_recycler_top",
+    "bottom": "oddhatch:block/egg_recycler_bottom"
+  }
+}

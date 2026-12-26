@@ -1,0 +1,14 @@
+{
+  "entity": "minecraft:guardian",
+  "tameable": true,
+  "boss": true,
+  "exclude_from_natural_pool": true,
+  "scale_override": 0.35,
+  "hatch_time_multiplier": 0.75,
+  "custom_acquisition": {
+    "type": "structure_spawn",
+    "source_id": "minecraft:monument",
+    "chance": 0.02
+  },
+  "priority": 100
+}

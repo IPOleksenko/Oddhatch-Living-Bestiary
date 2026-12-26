@@ -1,0 +1,129 @@
+// Shared dynamic version resolver for Oddhatch Gradle builds across Minecraft 26.1+ (unobfuscated, Java 25).
+// Resolves Fabric Loader, Fabric API, and Forge from -P overrides, live Maven/Meta APIs, or pinned 26.x fallbacks.
+
+import groovy.json.JsonSlurper
+
+ext.pinnedVersions = [
+    fabricLoader: '0.20.1',
+    fabricApi: [
+        '26.1'  : '0.145.1+26.1',
+        '26.1.1': '0.145.4+26.1.1',
+        '26.1.2': '0.155.5+26.1.2',
+        '26.2'  : '0.161.2+26.2',
+        '26.3'  : '0.170.0+26.3',
+        '26.4'  : '0.169.4+26.4',
+        '26.4.1': '0.170.1+26.4.1'
+    ],
+    forge: [
+        '26.1'  : '26.1-62.0.9',
+        '26.1.1': '26.1.1-63.0.2',
+        '26.1.2': '26.1.2-64.1.8',
+        '26.2'  : '26.2-65.1.10',
+        '26.3'  : '26.3-66.1.13',
+        '26.4'  : '26.4-67.0.8',
+        '26.4.1': '26.4.1-68.0.2'
+    ]
+]
+
+ext.fetchText = { String url ->
+    def conn = new URL(url).openConnection()
+    conn.setConnectTimeout(10000)
+    conn.setReadTimeout(10000)
+    conn.setRequestProperty('User-Agent', 'Oddhatch-GradleResolver')
+    return conn.inputStream.getText('UTF-8')
+}
+
+ext.fetchMavenVersions = { String metadataUrl ->
+    String xml = ext.fetchText(metadataUrl)
+    return (xml =~ /<version>([^<]+)<\/version>/).collect { it[1] }
+}
+
+ext.compareVersionLike = { String a, String b ->
+    def pa = (a =~ /\d+/).collect { it as long }
+    def pb = (b =~ /\d+/).collect { it as long }
+    int n = Math.max(pa.size(), pb.size())
+    for (int i = 0; i < n; i++) {
+        long va = i < pa.size() ? pa[i] : 0L
+        long vb = i < pb.size() ? pb[i] : 0L
+        if (va != vb) return Long.compare(va, vb)
+    }
+    return a <=> b
+}
+
+ext.pickLatest = { List<String> versions, String regex ->
+    def matches = versions.findAll { it ==~ regex }
+    def stable = matches.findAll { !(it =~ /(?i)(alpha|beta|rc|snapshot|pre)/) }
+    if (!stable.isEmpty()) matches = stable
+    return matches.isEmpty() ? null : matches.max { a, b -> ext.compareVersionLike(a, b) }
+}
+
+ext.resolveMcVersion = {
+    if (project.hasProperty('mcVersion') && project.property('mcVersion').toString().trim()) {
+        return project.property('mcVersion').toString().trim()
+    }
+    return '26.4.1'
+}
+
+ext.resolveFabricLoader = { String mc ->
+    if (project.hasProperty('fabricLoaderVersion')) return project.property('fabricLoaderVersion').toString()
+    if (!gradle.startParameter.offline) {
+        try {
+            def list = new JsonSlurper().parseText(ext.fetchText("https://meta.fabricmc.net/v2/versions/loader/${mc}"))
+            if (list && !list.isEmpty()) {
+                def stable = list.find { it.loader?.stable == true } ?: list.first()
+                if (stable?.loader?.version) return stable.loader.version.toString()
+            }
+        } catch (Exception ignored) {}
+    }
+    return ext.pinnedVersions.fabricLoader
+}
+
+ext.resolveFabricApi = { String mc ->
+    if (project.hasProperty('fabricApiVersion')) return project.property('fabricApiVersion').toString()
+    if (ext.pinnedVersions.fabricApi.containsKey(mc) && gradle.startParameter.offline) {
+        return ext.pinnedVersions.fabricApi[mc]
+    }
+    if (!gradle.startParameter.offline) {
+        try {
+            def all = ext.fetchMavenVersions('https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml')
+            def exact = ext.pickLatest(all, ".*\\+${java.util.regex.Pattern.quote(mc)}\$")
+            if (exact != null) return exact
+        } catch (Exception ignored) {}
+    }
+    if (ext.pinnedVersions.fabricApi.containsKey(mc)) return ext.pinnedVersions.fabricApi[mc]
+    throw new GradleException("Unable to resolve Fabric API for MC ${mc}")
+}
+
+ext.resolveForge = { String mc ->
+    if (project.hasProperty('forgeVersion')) return project.property('forgeVersion').toString()
+    if (ext.pinnedVersions.forge.containsKey(mc) && gradle.startParameter.offline) {
+        return ext.pinnedVersions.forge[mc]
+    }
+    if (!gradle.startParameter.offline) {
+        try {
+            def all = ext.fetchMavenVersions('https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml')
+            def found = ext.pickLatest(all, "^${java.util.regex.Pattern.quote(mc)}-.*")
+            if (found != null) return found
+        } catch (Exception ignored) {}
+    }
+    if (ext.pinnedVersions.forge.containsKey(mc)) return ext.pinnedVersions.forge[mc]
+    throw new GradleException("Unable to resolve Forge for MC ${mc}")
+}
+
+ext.forgeMajor = { String fgVer ->
+    def m = (fgVer =~ /-(\d+)\./)
+    return m.find() ? m.group(1) : '62'
+}
+
+ext.compatTier = { String mc ->
+    if (project.hasProperty('tierOverride') && project.property('tierOverride').toString().trim()) {
+        return project.property('tierOverride').toString().trim()
+    }
+    def parts = mc.tokenize('.').collect { it.isInteger() ? it.toInteger() : 0 }
+    int maj = parts.size() > 0 ? parts[0] : 26
+    int min = parts.size() > 1 ? parts[1] : 4
+    if (maj > 26 || (maj == 26 && min >= 4)) return 'mc264'
+    if (maj == 26 && min == 3) return 'mc263'
+    if (maj == 26 && min == 2) return 'mc262'
+    return 'mc261'
+}

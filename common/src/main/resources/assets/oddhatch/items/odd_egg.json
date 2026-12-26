@@ -1,0 +1,18 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      { "when": "ender_dragon",   "model": { "type": "minecraft:model", "model": "oddhatch:item/odd_egg_ender_dragon" } },
+      { "when": "wither",         "model": { "type": "minecraft:model", "model": "oddhatch:item/odd_egg_wither" } },
+      { "when": "warden",         "model": { "type": "minecraft:model", "model": "oddhatch:item/odd_egg_warden" } },
+      { "when": "guardian",       "model": { "type": "minecraft:model", "model": "oddhatch:item/odd_egg_guardian" } },
+      { "when": "elder_guardian", "model": { "type": "minecraft:model", "model": "oddhatch:item/odd_egg_elder_guardian" } }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "oddhatch:item/odd_egg_default"
+    }
+  }
+}

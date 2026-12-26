@@ -1,0 +1,49 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ipoleksenko.oddhatch.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityMixin",
+    "MobMixin",
+    "LivingEntityMixin",
+    "ServerExplosionMixin",
+    "EndDragonFightMixin",
+    "CreeperMixin",
+    "WitherBossMixin",
+    "EnderDragonMixin",
+    "EnderDragonPartMixin",
+    "DragonHoverPhaseMixin",
+    "WardenMixin",
+    "DiggingMixin",
+    "EndermiteMixin",
+    "GuardianMixin",
+    "ElderGuardianMixin",
+    "TamableAnimalMixin",
+    "AbstractHorseMixin",
+    "ProjectileMixin",
+    "ServerGamePacketListenerImplMixin",
+    "FarmlandBlockMixin",
+    "RavagerMixin",
+    "SnowGolemMixin",
+    "HarvestFarmlandMixin"
+  ],
+  "client": [
+    "BlockEntityRenderersMixin",
+    "EntityRenderStateMixin",
+    "LivingEntityRendererMixin",
+    "EyesLayerMixin",
+    "LivingEntityEmissiveLayerMixin",
+    "RenderLayerMixin",
+    "GuiEntityRendererMixin",
+    "SubmitNodeCollectionMixin",
+    "BlockModelRenderStateMixin",
+    "MenuScreensMixin",
+    "CameraMixin",
+    "ScreenEffectRendererMixin",
+    "EnderDragonRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

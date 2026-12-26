@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "AHA",
+    "PPP"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "A": "minecraft:amethyst_shard",
+    "H": "minecraft:hopper",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "oddhatch:egg_recycler",
+    "count": 1
+  }
+}

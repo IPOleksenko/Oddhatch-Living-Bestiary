@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SRS",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:nether_star",
+    "R": "minecraft:wither_rose"
+  },
+  "result": {
+    "id": "oddhatch:odd_egg",
+    "count": 1,
+    "components": {
+      "oddhatch:egg_data": {
+        "dimension": "minecraft:the_nether",
+        "biome": "minecraft:soul_sand_valley",
+        "resolved_entity": "minecraft:wither",
+        "origin_type": "crafted",
+        "hatch_progress": 0,
+        "hatch_duration": 72000,
+        "texture_key": "oddhatch:boss/wither"
+      }
+    }
+  }
+}

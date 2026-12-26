@@ -1,0 +1,15 @@
+{
+  "entity": "minecraft:ender_dragon",
+  "tameable": true,
+  "boss": true,
+  "exclude_from_natural_pool": true,
+  "scale_override": 0.20,
+  "hatch_time_multiplier": 1.5,
+  "custom_acquisition": {
+    "type": "boss_drop",
+    "source_id": "minecraft:ender_dragon",
+    "chance": 0.01,
+    "requires_repeat_kill": true
+  },
+  "priority": 100
+}

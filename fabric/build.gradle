@@ -1,0 +1,80 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+    id 'java'
+}
+
+apply from: '../gradle/dynamic-versions.gradle'
+
+def mcVer = resolveMcVersion()
+def tier = compatTier(mcVer)
+def loaderVer = resolveFabricLoader(mcVer)
+def fapiVer = resolveFabricApi(mcVer)
+
+group = 'com.ipoleksenko.oddhatch'
+version = "1.0.0+mc${mcVer}-fabric"
+
+base {
+    archivesName = "oddhatch-mc${mcVer}-fabric"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVer}"
+    implementation "net.fabricmc:fabric-loader:${loaderVer}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fapiVer}"
+
+    implementation 'com.ipoleksenko.oddhatch:oddhatch-core:1.0.0'
+    include 'com.ipoleksenko.oddhatch:oddhatch-core:1.0.0'
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src/main/java', "compat/${tier}/java", '../common/src/main/java', "../common/compat/${tier}/java"]
+        resources.srcDirs = ['src/main/resources', '../common/src/main/resources']
+    }
+}
+
+loom {
+    runs {
+        client {
+            client()
+            runDir('run/client')
+            programArgs '--width', '1280', '--height', '720'
+        }
+        server {
+            server()
+            runDir('run/server')
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcVer', mcVer
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version, 'mcMin': '26.1'
+    }
+}
+
+jar {
+    from('../LICENSE') {
+        into '.'
+        rename { "${it}_oddhatch" }
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "entity": "minecraft:villager",
+  "tameable": true,
+  "boss": false,
+  "exclude_from_natural_pool": false,
+  "acquisition_note": "oddhatch.acquisition.villager",
+  "priority": 100
+}

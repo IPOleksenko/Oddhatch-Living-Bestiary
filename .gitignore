@@ -1,0 +1,12 @@
+.gradle/
+build/
+out/
+run/
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

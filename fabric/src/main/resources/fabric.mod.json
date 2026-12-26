@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "oddhatch",
+  "version": "${version}",
+  "name": "Oddhatch: Living Bestiary",
+  "description": "Hatch Odd Eggs to tame any mob, raise passive juveniles, breed them with Kinberries, and track discoveries and variants in the Living Bestiary.",
+  "authors": ["IPOleksenko"],
+  "license": "MIT",
+  "icon": "assets/oddhatch/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.ipoleksenko.oddhatch.fabric.OddhatchFabricMod"],
+    "client": ["com.ipoleksenko.oddhatch.fabric.client.OddhatchFabricClient"]
+  },
+  "mixins": ["oddhatch.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": ">=${mcMin}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
