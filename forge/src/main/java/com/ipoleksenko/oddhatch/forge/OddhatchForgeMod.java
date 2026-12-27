@@ -142,7 +142,7 @@ public final class OddhatchForgeMod {
             net.minecraft.world.item.CreativeModeTab.builder(net.minecraft.world.item.CreativeModeTab.Row.TOP, 0)
                 .title(net.minecraft.network.chat.Component.translatable("itemGroup.oddhatch.main"))
                 .icon(() -> new net.minecraft.world.item.ItemStack(OddhatchRegistry.LIVING_BESTIARY_ITEM))
-                .displayItems((params, output) -> OddhatchRegistry.populateCreativeTab(output))
+                .displayItems(OddhatchRegistry::populateCreativeTab)
                 .build()
         );
         ITEMS.register("living_bestiary", () -> {

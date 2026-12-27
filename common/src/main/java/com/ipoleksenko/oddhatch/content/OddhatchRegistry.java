@@ -153,7 +153,10 @@ public final class OddhatchRegistry {
             .component(EGG_DATA_COMPONENT, OddEggData.DEFAULT));
     }
 
-    public static void populateCreativeTab(net.minecraft.world.item.CreativeModeTab.Output out) {
+    public static void populateCreativeTab(
+        net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters params,
+        net.minecraft.world.item.CreativeModeTab.Output out
+    ) {
         out.accept(LIVING_BESTIARY_ITEM);
         out.accept(CREATIVE_ODD_EGG_ITEM);
         out.accept(ODD_EGG_ITEM);
@@ -163,6 +166,18 @@ public final class OddhatchRegistry {
         out.accept(PET_CAGE_ITEM);
         out.accept(KINBERRY_SEEDS_ITEM);
         out.accept(KINBERRY_ITEM);
+        if (params != null && params.holders() != null) {
+            params.holders()
+                .lookup(Registries.ENCHANTMENT)
+                .flatMap(reg -> reg.get(com.ipoleksenko.oddhatch.core.egg.EggSiphonDropHandler.EGG_SIPHON_KEY))
+                .ifPresent(holder -> {
+                    for (int lvl = 1; lvl <= com.ipoleksenko.oddhatch.core.egg.EggSiphonDropHandler.MAX_LEVEL; lvl++) {
+                        out.accept(net.minecraft.world.item.enchantment.EnchantmentHelper.createBook(
+                            new net.minecraft.world.item.enchantment.EnchantmentInstance(holder, lvl)
+                        ));
+                    }
+                });
+        }
         for (String bossId : OddhatchConstants.VANILLA_BOSSES) {
             Identifier id = Identifier.parse(bossId);
             out.accept(com.ipoleksenko.oddhatch.core.egg.OddEggItem.createStack(

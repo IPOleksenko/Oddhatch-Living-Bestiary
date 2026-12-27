@@ -182,7 +182,7 @@ public final class OddhatchFabricMod implements ModInitializer {
             net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder()
                 .title(net.minecraft.network.chat.Component.translatable("itemGroup.oddhatch.main"))
                 .icon(() -> new net.minecraft.world.item.ItemStack(OddhatchRegistry.LIVING_BESTIARY_ITEM))
-                .displayItems((params, output) -> OddhatchRegistry.populateCreativeTab(output))
+                .displayItems(OddhatchRegistry::populateCreativeTab)
                 .build()
         );
 
