@@ -42,6 +42,7 @@ public final class OddhatchRegistry {
     public static final Identifier ID_KINBERRY_BUSH = Identifier.fromNamespaceAndPath(OddhatchConstants.MOD_ID, "kinberry_bush");
     public static final Identifier ID_KINBERRY = Identifier.fromNamespaceAndPath(OddhatchConstants.MOD_ID, "kinberry");
     public static final Identifier ID_EGG_DATA = Identifier.fromNamespaceAndPath(OddhatchConstants.MOD_ID, "egg_data");
+    public static final Identifier ID_EGG_SIPHON_BOOK = Identifier.fromNamespaceAndPath(OddhatchConstants.MOD_ID, "egg_siphon_book");
 
     public static Block ODD_EGG_BLOCK;
     public static Block INCUBATOR_BLOCK;

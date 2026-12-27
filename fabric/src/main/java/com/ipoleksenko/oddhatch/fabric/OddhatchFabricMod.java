@@ -5,6 +5,7 @@ import com.ipoleksenko.oddhatch.OddhatchConstants;
 import com.ipoleksenko.oddhatch.api.OddhatchPlugin;
 import com.ipoleksenko.oddhatch.content.OddhatchRegistry;
 import com.ipoleksenko.oddhatch.core.egg.BossEggHooks;
+import com.ipoleksenko.oddhatch.core.egg.EggSiphonDropHandler;
 import com.ipoleksenko.oddhatch.core.egg.NaturalEggSpawner;
 import com.ipoleksenko.oddhatch.data.OddhatchRuleReloadListener;
 import com.ipoleksenko.oddhatch.platform.PlatformServices;
@@ -168,6 +169,11 @@ public final class OddhatchFabricMod implements ModInitializer {
             OddhatchRegistry.ID_KINBERRY,
             OddhatchRegistry.createKinberryItem()
         );
+        Registry.register(
+            BuiltInRegistries.LOOT_FUNCTION_TYPE,
+            OddhatchRegistry.ID_EGG_SIPHON_BOOK,
+            com.ipoleksenko.oddhatch.compat.EggSiphonBookLootFunction.MAP_CODEC
+        );
 
         // Creative Mode Tab
         Registry.register(
@@ -222,10 +228,11 @@ public final class OddhatchFabricMod implements ModInitializer {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(OddhatchFabricNetworking::setActiveServer);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> OddhatchFabricNetworking.setActiveServer(null));
 
-        // Guardian / Elder Guardian drops inside monument biomes
+        // Guardian / Elder Guardian drops inside monument biomes and Egg Siphon sword drops
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (entity.level() instanceof ServerLevel serverLevel) {
                 BossEggHooks.onEntityKilled(serverLevel, entity);
+                EggSiphonDropHandler.onEntityKilled(serverLevel, entity, damageSource);
             }
         });
     }

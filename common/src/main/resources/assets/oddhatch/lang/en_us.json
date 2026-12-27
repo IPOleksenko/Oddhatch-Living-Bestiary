@@ -71,5 +71,7 @@
   "oddhatch.acquisition.giant": "Zombie Egg (rare)",
   "oddhatch.acquisition.villager": "Overworld Odd Egg",
   "oddhatch.acquisition.native_tame": "Vanilla Tame",
-  "oddhatch.acquisition.custom_api": "Special"
+  "oddhatch.acquisition.custom_api": "Special",
+
+  "enchantment.oddhatch.egg_siphon": "Egg Siphon"
 }

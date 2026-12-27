@@ -38,6 +38,7 @@ public final class OddhatchConfigValidator {
 
         cfg.dragonRepeatKillChance = clampUnit(cfg.dragonRepeatKillChance, "dragon_repeat_kill_chance", warnings);
         cfg.wardenAncientCityChestChance = clampUnit(cfg.wardenAncientCityChestChance, "warden_ancient_city_chest_chance", warnings);
+        cfg.eggSiphonAncientCityChestChance = clampUnit(cfg.eggSiphonAncientCityChestChance, "egg_siphon_ancient_city_chest_chance", warnings);
         cfg.guardianMonumentChance = clampUnit(cfg.guardianMonumentChance, "guardian_monument_chance", warnings);
         cfg.elderGuardianMonumentChance = clampUnit(cfg.elderGuardianMonumentChance, "elder_guardian_monument_chance", warnings);
         cfg.giantReplacementChance = clampUnit(cfg.giantReplacementChance, "giant_replacement_chance", warnings);

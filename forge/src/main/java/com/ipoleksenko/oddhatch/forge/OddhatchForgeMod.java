@@ -4,6 +4,7 @@ import com.ipoleksenko.oddhatch.OddhatchCommon;
 import com.ipoleksenko.oddhatch.OddhatchConstants;
 import com.ipoleksenko.oddhatch.content.OddhatchRegistry;
 import com.ipoleksenko.oddhatch.core.egg.BossEggHooks;
+import com.ipoleksenko.oddhatch.core.egg.EggSiphonDropHandler;
 import com.ipoleksenko.oddhatch.core.egg.NaturalEggSpawner;
 import com.ipoleksenko.oddhatch.core.egg.OddEggData;
 import com.ipoleksenko.oddhatch.core.egg.StrangeEggBlockEntity;
@@ -44,6 +45,8 @@ public final class OddhatchForgeMod {
         DeferredRegister.create(Registries.MENU, OddhatchConstants.MOD_ID);
     private static final DeferredRegister<net.minecraft.world.item.CreativeModeTab> CREATIVE_TABS =
         DeferredRegister.create(Registries.CREATIVE_MODE_TAB, OddhatchConstants.MOD_ID);
+    private static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemFunction>> LOOT_FUNCTIONS =
+        DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, OddhatchConstants.MOD_ID);
 
     static {
         COMPONENTS.register("egg_data", () -> {
@@ -154,6 +157,9 @@ public final class OddhatchForgeMod {
             OddhatchRegistry.KINBERRY_ITEM = OddhatchRegistry.createKinberryItem();
             return OddhatchRegistry.KINBERRY_ITEM;
         });
+        LOOT_FUNCTIONS.register("egg_siphon_book", () ->
+            com.ipoleksenko.oddhatch.compat.EggSiphonBookLootFunction.MAP_CODEC
+        );
     }
 
     public OddhatchForgeMod(FMLJavaModLoadingContext context) {
@@ -187,6 +193,7 @@ public final class OddhatchForgeMod {
         ITEMS.register(modBus);
         MENUS.register(modBus);
         CREATIVE_TABS.register(modBus);
+        LOOT_FUNCTIONS.register(modBus);
 
         OddhatchForgeNetworking.register();
         OddhatchForgeLoot.register();
@@ -220,6 +227,7 @@ public final class OddhatchForgeMod {
         LivingDeathEvent.BUS.addListener(e -> {
             if (e.getEntity().level() instanceof ServerLevel serverLevel) {
                 BossEggHooks.onEntityKilled(serverLevel, e.getEntity());
+                EggSiphonDropHandler.onEntityKilled(serverLevel, e.getEntity(), e.getSource());
             }
         });
         net.minecraftforge.event.entity.player.PlayerEvent.StartTracking.BUS.addListener(e -> {

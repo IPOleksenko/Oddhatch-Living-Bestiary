@@ -3,12 +3,14 @@ package com.ipoleksenko.oddhatch.fabric;
 import com.ipoleksenko.oddhatch.OddhatchConstants;
 import com.ipoleksenko.oddhatch.api.EggOriginType;
 import com.ipoleksenko.oddhatch.api.OddhatchApi;
+import com.ipoleksenko.oddhatch.compat.EggSiphonBookLootFunction;
 import com.ipoleksenko.oddhatch.compat.FabricLoaderCompat;
 import com.ipoleksenko.oddhatch.config.OddhatchConfig;
 import com.ipoleksenko.oddhatch.content.OddhatchRegistry;
 import com.ipoleksenko.oddhatch.core.egg.OddEggData;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
@@ -56,6 +58,13 @@ public final class OddhatchFabricLoot {
                     .when(LootItemRandomChanceCondition.randomChance((float) wardenChance))
                     .add(LootItem.lootTableItem(OddhatchRegistry.ODD_EGG_ITEM)
                         .apply(SetComponentsFunction.setComponent(OddhatchRegistry.EGG_DATA_COMPONENT, eggData))));
+
+                if (cfg.eggSiphonAncientCityChestChance > 0.0) {
+                    tableBuilder.withPool(FabricLoaderCompat.withSingleRoll(LootPool.lootPool())
+                        .when(LootItemRandomChanceCondition.randomChance((float) cfg.eggSiphonAncientCityChestChance))
+                        .add(LootItem.lootTableItem(Items.BOOK)
+                            .apply(EggSiphonBookLootFunction.builder())));
+                }
             }
 
             if (UNDERWATER_RUIN_BIG.equals(id)) {

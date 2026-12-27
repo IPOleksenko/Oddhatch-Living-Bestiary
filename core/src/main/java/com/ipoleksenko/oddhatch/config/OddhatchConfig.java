@@ -44,6 +44,9 @@ public class OddhatchConfig {
     @SerializedName("warden_ancient_city_chest_chance")
     public double wardenAncientCityChestChance = 0.04;
 
+    @SerializedName("egg_siphon_ancient_city_chest_chance")
+    public double eggSiphonAncientCityChestChance = 0.01;
+
     @SerializedName("guardian_monument_chance")
     public double guardianMonumentChance = 0.02;
 
@@ -212,6 +215,7 @@ public class OddhatchConfig {
         c.naturalEggPerPlayerCap = this.naturalEggPerPlayerCap;
         c.dragonRepeatKillChance = this.dragonRepeatKillChance;
         c.wardenAncientCityChestChance = this.wardenAncientCityChestChance;
+        c.eggSiphonAncientCityChestChance = this.eggSiphonAncientCityChestChance;
         c.guardianMonumentChance = this.guardianMonumentChance;
         c.elderGuardianMonumentChance = this.elderGuardianMonumentChance;
         c.entityWeightMultipliers = this.entityWeightMultipliers == null ? new LinkedHashMap<>() : new LinkedHashMap<>(this.entityWeightMultipliers);
