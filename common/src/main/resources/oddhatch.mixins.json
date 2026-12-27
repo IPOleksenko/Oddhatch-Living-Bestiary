@@ -26,7 +26,8 @@
     "FarmlandBlockMixin",
     "RavagerMixin",
     "SnowGolemMixin",
-    "HarvestFarmlandMixin"
+    "HarvestFarmlandMixin",
+    "AnvilMenuMixin"
   ],
   "client": [
     "BlockEntityRenderersMixin",

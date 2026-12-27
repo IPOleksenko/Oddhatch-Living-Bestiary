@@ -28,25 +28,39 @@ import java.util.Random;
 
 /**
  * Drops an Odd Egg when a non-boss mob is killed with a sword enchanted with
- * {@code oddhatch:egg_siphon}, at 1/10th of that mob's natural egg spawn chance.
+ * {@code oddhatch:egg_siphon}, scaling linearly with enchantment level (1x / 2x / 3x
+ * the mob's natural egg spawn chance).
  */
 public final class EggSiphonDropHandler {
     public static final Identifier EGG_SIPHON_ID =
         Identifier.fromNamespaceAndPath(OddhatchConstants.MOD_ID, "egg_siphon");
     public static final ResourceKey<Enchantment> EGG_SIPHON_KEY =
         ResourceKey.create(Registries.ENCHANTMENT, EGG_SIPHON_ID);
-    public static final double DROP_CHANCE_DIVISOR = 10.0;
+    public static final int MAX_LEVEL = 3;
 
     private static final Random RNG = new Random();
 
     private EggSiphonDropHandler() {
     }
 
-    public static double computeDropChance(double biomeEggChance, double conditionalMobProbability) {
-        if (biomeEggChance <= 0.0 || conditionalMobProbability <= 0.0) {
+    public static double computeDropChance(double biomeEggChance, double conditionalMobProbability, int level) {
+        if (biomeEggChance <= 0.0 || conditionalMobProbability <= 0.0 || level <= 0) {
             return 0.0;
         }
-        return (biomeEggChance * conditionalMobProbability) / DROP_CHANCE_DIVISOR;
+        return Math.min(1.0, biomeEggChance * conditionalMobProbability * Math.min(MAX_LEVEL, level));
+    }
+
+    public static int getEggSiphonLevel(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return 0;
+        }
+        var enchantments = EnchantmentHelper.getEnchantmentsForCrafting(stack);
+        for (var entry : enchantments.entrySet()) {
+            if (entry.getKey().is(EGG_SIPHON_KEY)) {
+                return entry.getIntValue();
+            }
+        }
+        return 0;
     }
 
     public static double resolveMobConditionalProbability(
@@ -104,7 +118,11 @@ public final class EggSiphonDropHandler {
         var enchantHolder = level.registryAccess()
             .lookup(Registries.ENCHANTMENT)
             .flatMap(reg -> reg.get(EGG_SIPHON_KEY));
-        if (enchantHolder.isEmpty() || EnchantmentHelper.getItemEnchantmentLevel(enchantHolder.get(), mainHand) <= 0) {
+        if (enchantHolder.isEmpty()) {
+            return false;
+        }
+        int enchantLevel = EnchantmentHelper.getItemEnchantmentLevel(enchantHolder.get(), mainHand);
+        if (enchantLevel <= 0) {
             return false;
         }
 
@@ -129,7 +147,7 @@ public final class EggSiphonDropHandler {
         }
         BiomeSpawnPool pool = NaturalEggSpawner.extractBiomePool(dimId, biomeId, biomeHolder.value());
         double mobProb = resolveMobConditionalProbability(entityId, pool, cfg);
-        double dropChance = computeDropChance(biomeEggChance, mobProb);
+        double dropChance = computeDropChance(biomeEggChance, mobProb, enchantLevel);
         if (dropChance <= 0.0 || RNG.nextDouble() >= dropChance) {
             return false;
         }
