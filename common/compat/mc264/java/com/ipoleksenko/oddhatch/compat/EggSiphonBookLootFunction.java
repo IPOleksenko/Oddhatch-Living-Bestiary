@@ -3,14 +3,12 @@ package com.ipoleksenko.oddhatch.compat;
 import com.ipoleksenko.oddhatch.core.egg.EggSiphonDropHandler;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-
-import java.util.Set;
 
 /**
  * Turns a loot book entry into an {@code oddhatch:egg_siphon} enchanted book at roll time (MC 26.4+).
@@ -28,8 +26,7 @@ public final class EggSiphonBookLootFunction implements LootItemFunction {
     }
 
     @Override
-    public Set<ContextKey<?>> getRequiredParams() {
-        return Set.of();
+    public void validate(ValidationContext context) {
     }
 
     @Override
