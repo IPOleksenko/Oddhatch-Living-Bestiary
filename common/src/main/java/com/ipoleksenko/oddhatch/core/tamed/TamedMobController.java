@@ -468,6 +468,9 @@ public final class TamedMobController {
                 mob.setLastHurtByMob(null);
             }
             clearBlockedBrainTargets(mob);
+            if (!data.isSitting() && !mob.isNoAi() && !mob.isVehicle() && !mob.isPassenger() && mob.tickCount % 5 == 0) {
+                tickOwnerDefense(mob, data);
+            }
         }
 
         if (data.isTamed() && !data.isSitting() && !mob.isNoAi() && !mob.isVehicle() && !mob.isPassenger() && !mob.isLeashed()
@@ -760,6 +763,61 @@ public final class TamedMobController {
             return true;
         }
         return entity instanceof OwnableEntity && getEffectiveOwnerUuid(entity) != null;
+    }
+
+    /**
+     * Points combat-capable adult tamed mobs at the living entity that recently hit their owner.
+     * Passive mobs (cows, sheep, pigs, villagers, etc.) are excluded dynamically.
+     */
+    private static void tickOwnerDefense(Mob mob, TamedMobData data) {
+        if (data.getOwnerUuid() == null || !(mob.level() instanceof ServerLevel sl)) {
+            return;
+        }
+        if (!canDefendOwner(mob)) {
+            return;
+        }
+        LivingEntity current = mob.getTarget();
+        if (current != null && current.isAlive() && !shouldBlockTargetOrAttack(mob, current)) {
+            return;
+        }
+        ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(data.getOwnerUuid());
+        if (owner == null || owner.level() != sl) {
+            return;
+        }
+        LivingEntity attacker = owner.getLastHurtByMob();
+        int hurtAge = owner.tickCount - owner.getLastHurtByMobTimestamp();
+        if (attacker == null || !attacker.isAlive() || attacker.level() != sl
+            || attacker == mob || attacker == owner
+            || hurtAge < 0 || hurtAge > 200
+            || mob.distanceToSqr(attacker) > 576.0
+            || shouldBlockTargetOrAttack(mob, attacker)
+            || !mob.canAttack(attacker)) {
+            return;
+        }
+        mob.setTarget(attacker);
+        mob.setAggressive(true);
+        try {
+            if (mob instanceof Warden
+                || mob instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin
+                || mob instanceof Hoglin
+                || mob instanceof Zoglin) {
+                mob.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, attacker, 200L);
+                mob.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, attacker.getUUID(), 200L);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static boolean canDefendOwner(Mob mob) {
+        if (mob == null || mob instanceof TamableAnimal) {
+            return false;
+        }
+        if (mob instanceof net.minecraft.world.entity.monster.Enemy
+            || mob instanceof net.minecraft.world.entity.monster.RangedAttackMob) {
+            return !(mob instanceof AbstractHorse);
+        }
+        AttributeInstance attack = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+        return attack != null && attack.getBaseValue() > 0.0;
     }
 
     public static boolean shouldBlockTargetOrAttack(Entity attacker, Entity target) {

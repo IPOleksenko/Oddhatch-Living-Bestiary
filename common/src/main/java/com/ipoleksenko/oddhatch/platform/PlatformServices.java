@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import java.nio.file.Path;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Tiny platform bridge installed by Fabric and Forge entrypoints before common initialization.
@@ -22,6 +23,7 @@ public final class PlatformServices {
     private static volatile BiConsumer<Integer, com.ipoleksenko.oddhatch.core.tamed.BossRideInput.InputState> bossRideSender = (id, st) -> {};
     private static volatile Runnable configSyncBroadcaster = () -> {};
     private static volatile Consumer<ServerPlayer> configSyncPlayerSender = player -> {};
+    private static volatile Function<String, String> modNameResolver = modId -> modId;
 
     private PlatformServices() {
     }
@@ -79,6 +81,16 @@ public final class PlatformServices {
 
     public static void sendCreativeEggConfig(OddEggData data) {
         creativeEggSender.accept(data);
+    }
+
+    public static void installModNameResolver(Function<String, String> resolver) {
+        if (resolver != null) modNameResolver = resolver;
+    }
+
+    public static String getModDisplayName(String modId) {
+        if (modId == null || modId.isBlank()) return "";
+        String resolved = modNameResolver.apply(modId);
+        return (resolved == null || resolved.isBlank()) ? modId : resolved;
     }
 
     public static Path getConfigDir() { return configDir; }

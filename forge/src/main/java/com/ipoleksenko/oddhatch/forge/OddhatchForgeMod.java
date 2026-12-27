@@ -172,6 +172,12 @@ public final class OddhatchForgeMod {
             OddhatchForgeNetworking::broadcastConfigSync,
             OddhatchForgeNetworking::sendConfigSyncToPlayer
         );
+        PlatformServices.installModNameResolver(modId ->
+            net.minecraftforge.fml.ModList.getModContainerById(modId)
+                .map(c -> c.getModInfo().getDisplayName())
+                .filter(s -> s != null && !s.isBlank())
+                .orElse(modId)
+        );
 
         OddhatchCommon.init();
 

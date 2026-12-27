@@ -55,7 +55,7 @@ public class CreativeOddEggScreen extends BestiaryScreenBase {
 
     private record ModTab(String modId, List<String> entities) {}
 
-    private static final int MAX_TAB_WIDTH = 92;
+    private static final int MAX_TAB_WIDTH = 112;
     private static final int MIN_TAB_WIDTH = 38;
     private static final int TAB_GAP = 2;
     private static final int TAB_ARROW_W = 14;
@@ -227,12 +227,13 @@ public class CreativeOddEggScreen extends BestiaryScreenBase {
             int totalFullW = 0;
             int[] tabWidths = new int[tabs.size()];
             String[] tabLabels = new String[tabs.size()];
+            String[] tabFullNames = new String[tabs.size()];
             for (int i = 0; i < tabs.size(); i++) {
-                String full = tabs.get(i).modId();
-                String display = compactTabLabel(full, MAX_TAB_WIDTH - 10);
-                int naturalW = Math.max(MIN_TAB_WIDTH, this.font.width(display) + 10);
+                String full = PlatformServices.getModDisplayName(tabs.get(i).modId());
+                tabFullNames[i] = full;
+                int naturalW = Math.max(MIN_TAB_WIDTH, this.font.width(full) + 10);
                 tabWidths[i] = Math.min(MAX_TAB_WIDTH, naturalW);
-                tabLabels[i] = trimToWidth(display, tabWidths[i] - 8);
+                tabLabels[i] = trimToWidth(full, tabWidths[i] - 8);
                 totalFullW += (i > 0 ? TAB_GAP : 0) + tabWidths[i];
             }
 
@@ -283,14 +284,18 @@ public class CreativeOddEggScreen extends BestiaryScreenBase {
             for (int i = tabScrollOffset; i < endTab; i++) {
                 int idx = i;
                 String fullModId = tabs.get(i).modId();
+                String tipText = tabFullNames[i].equals(fullModId)
+                    ? fullModId
+                    : tabFullNames[i] + " (" + fullModId + ")";
                 Button tabBtn = Button.builder(Component.literal(tabLabels[i]), b -> {
                     activeTabIndex = idx;
                     activePage = 0;
                     selectedEntryIndex = 0;
+                    scrollActiveIntoView = true;
                     overrides.clear();
                     refreshSelectedEntity(null);
                     rebuildControls();
-                }).bounds(tabX, topPos - 18, tabWidths[i], 16).tooltip(Tooltip.create(Component.literal(fullModId))).build();
+                }).bounds(tabX, topPos - 18, tabWidths[i], 16).tooltip(Tooltip.create(Component.literal(tipText))).build();
                 tabBtn.active = (idx != activeTabIndex);
                 addRenderableWidget(tabBtn);
                 tabX += tabWidths[i] + TAB_GAP;
@@ -686,22 +691,6 @@ public class CreativeOddEggScreen extends BestiaryScreenBase {
 
     private void drawCenteredNoShadow(GuiGraphicsExtractor g, String text, int cx, int y, int color) {
         g.text(this.font, Component.literal(text), cx - this.font.width(text) / 2, y, color, false);
-    }
-
-    private String compactTabLabel(String fullModId, int maxLabelW) {
-        if (this.font.width(fullModId) <= maxLabelW) return fullModId;
-        int us = fullModId.indexOf('_');
-        if (us > 1 && us + 1 < fullModId.length()) {
-            String prefix = fullModId.substring(0, us + 1);
-            int shared = 0;
-            for (ModTab t : tabs) {
-                if (t.modId().startsWith(prefix)) shared++;
-            }
-            if (shared > 1) {
-                return fullModId.charAt(0) + "_" + fullModId.substring(us + 1);
-            }
-        }
-        return fullModId;
     }
 
     private String trimToWidth(String text, int maxWidth) {

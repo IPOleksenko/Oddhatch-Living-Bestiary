@@ -39,6 +39,12 @@ public final class OddhatchFabricMod implements ModInitializer {
             OddhatchFabricNetworking::broadcastConfigSync,
             OddhatchFabricNetworking::sendConfigSyncToPlayer
         );
+        PlatformServices.installModNameResolver(modId ->
+            FabricLoader.getInstance().getModContainer(modId)
+                .map(c -> c.getMetadata().getName())
+                .filter(s -> s != null && !s.isBlank())
+                .orElse(modId)
+        );
 
         OddhatchCommon.init();
 
