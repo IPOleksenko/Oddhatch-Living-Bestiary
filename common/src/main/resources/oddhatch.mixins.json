@@ -36,6 +36,7 @@
     "LivingEntityEmissiveLayerMixin",
     "RenderLayerMixin",
     "GuiEntityRendererMixin",
+    "GuiRendererMixin",
     "SubmitNodeCollectionMixin",
     "BlockModelRenderStateMixin",
     "MenuScreensMixin",

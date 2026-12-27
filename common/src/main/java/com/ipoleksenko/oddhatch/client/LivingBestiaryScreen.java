@@ -11,6 +11,7 @@ import com.ipoleksenko.oddhatch.core.egg.IncubationConditionEvaluator;
 import com.ipoleksenko.oddhatch.core.egg.IncubationEnvironmentSnapshot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -42,7 +43,10 @@ public class LivingBestiaryScreen extends BestiaryScreenBase {
     private static final int VAR_H = 23;
     private static final int VAR_GAP = 3;
 
-    private static final int MAX_VISIBLE_TABS = 6;
+    private static final int MAX_TAB_WIDTH = 92;
+    private static final int MIN_TAB_WIDTH = 38;
+    private static final int TAB_GAP = 2;
+    private static final int TAB_ARROW_W = 14;
     private List<BestiaryTabData> tabs = List.of();
     private int tabScrollOffset = 0;
     private int activeTabIndex = 0;
@@ -57,6 +61,7 @@ public class LivingBestiaryScreen extends BestiaryScreenBase {
     private boolean userRotated = false;
     private boolean draggingHero = false;
 
+    private boolean scrollActiveIntoView = true;
     private int leftPos;
     private int topPos;
 
@@ -82,6 +87,7 @@ public class LivingBestiaryScreen extends BestiaryScreenBase {
                     activePage = ei / ENTRIES_PER_PAGE;
                     selectedEntryIndex = ei;
                     variantPage = 0;
+                    scrollActiveIntoView = true;
                     resetHeroAndVariant();
                     rebuildControls();
                     return;
@@ -106,40 +112,89 @@ public class LivingBestiaryScreen extends BestiaryScreenBase {
     private void rebuildControls() {
         clearWidgets();
 
-        // Dynamic mod tabs along top edge with scrolling arrows when > MAX_VISIBLE_TABS
+        // Dynamic mod tabs fitted strictly inside the book width with scrolling arrows when needed
         if (tabs.size() > 1) {
-            int tabX = leftPos + 6;
-            if (tabs.size() > MAX_VISIBLE_TABS) {
+            int stripLeft = leftPos + 4;
+            int stripRight = leftPos + BOOK_WIDTH - 4;
+            int stripW = stripRight - stripLeft;
+            int totalFullW = 0;
+            int[] tabWidths = new int[tabs.size()];
+            String[] tabLabels = new String[tabs.size()];
+            for (int i = 0; i < tabs.size(); i++) {
+                String full = tabs.get(i).modId();
+                String display = compactTabLabel(full, MAX_TAB_WIDTH - 10);
+                int naturalW = Math.max(MIN_TAB_WIDTH, this.font.width(display) + 10);
+                tabWidths[i] = Math.min(MAX_TAB_WIDTH, naturalW);
+                tabLabels[i] = trimToWidth(display, tabWidths[i] - 8);
+                totalFullW += (i > 0 ? TAB_GAP : 0) + tabWidths[i];
+            }
+
+            boolean needsScroll = totalFullW > stripW;
+            int tabX = needsScroll ? (stripLeft + TAB_ARROW_W + TAB_GAP) : stripLeft;
+            int availW = needsScroll ? (stripW - 2 * (TAB_ARROW_W + TAB_GAP)) : stripW;
+
+            if (!needsScroll) {
+                tabScrollOffset = 0;
+            } else {
+                if (tabScrollOffset >= tabs.size()) tabScrollOffset = Math.max(0, tabs.size() - 1);
+                if (scrollActiveIntoView) {
+                    if (activeTabIndex < tabScrollOffset) tabScrollOffset = activeTabIndex;
+                    while (tabScrollOffset < activeTabIndex) {
+                        int span = 0;
+                        int count = 0;
+                        for (int i = tabScrollOffset; i <= activeTabIndex; i++) {
+                            int w = tabWidths[i];
+                            if (count > 0 && span + TAB_GAP + w > availW) break;
+                            span += (count > 0 ? TAB_GAP : 0) + w;
+                            count++;
+                        }
+                        if (tabScrollOffset + count > activeTabIndex) break;
+                        tabScrollOffset++;
+                    }
+                }
+            }
+            scrollActiveIntoView = false;
+
+            int usedW = 0;
+            int endTab = tabScrollOffset;
+            while (endTab < tabs.size()) {
+                int w = tabWidths[endTab];
+                int needed = (endTab > tabScrollOffset ? TAB_GAP : 0) + w;
+                if (endTab > tabScrollOffset && usedW + needed > availW) break;
+                usedW += needed;
+                endTab++;
+            }
+
+            if (needsScroll) {
                 Button tPrev = Button.builder(Component.literal("<"), b -> {
                     if (tabScrollOffset > 0) { tabScrollOffset--; rebuildControls(); }
-                }).bounds(tabX, topPos - 18, 14, 16).build();
+                }).bounds(stripLeft, topPos - 18, TAB_ARROW_W, 16).build();
                 tPrev.active = tabScrollOffset > 0;
                 addRenderableWidget(tPrev);
-                tabX += 16;
             }
-            int endTab = Math.min(tabs.size(), tabScrollOffset + MAX_VISIBLE_TABS);
+
             for (int i = tabScrollOffset; i < endTab; i++) {
                 int idx = i;
-                String label = tabs.get(i).modId();
-                if (label.length() > 12) label = label.substring(0, 11) + "..";
-                int tabW = Math.max(50, this.font.width(label) + 12);
-                Button tabBtn = Button.builder(Component.literal(label), b -> {
+                String fullModId = tabs.get(i).modId();
+                Button tabBtn = Button.builder(Component.literal(tabLabels[i]), b -> {
                     activeTabIndex = idx;
                     activePage = 0;
                     selectedEntryIndex = 0;
                     variantPage = 0;
+                    scrollActiveIntoView = true;
                     resetHeroAndVariant();
                     rebuildControls();
-                }).bounds(tabX, topPos - 18, tabW, 16).build();
+                }).bounds(tabX, topPos - 18, tabWidths[i], 16).tooltip(Tooltip.create(Component.literal(fullModId))).build();
                 tabBtn.active = (idx != activeTabIndex);
                 addRenderableWidget(tabBtn);
-                tabX += tabW + 2;
+                tabX += tabWidths[i] + TAB_GAP;
             }
-            if (tabs.size() > MAX_VISIBLE_TABS) {
+
+            if (needsScroll) {
                 Button tNext = Button.builder(Component.literal(">"), b -> {
-                    if (tabScrollOffset + MAX_VISIBLE_TABS < tabs.size()) { tabScrollOffset++; rebuildControls(); }
-                }).bounds(tabX, topPos - 18, 14, 16).build();
-                tNext.active = tabScrollOffset + MAX_VISIBLE_TABS < tabs.size();
+                    if (tabScrollOffset < tabs.size() - 1) { tabScrollOffset++; rebuildControls(); }
+                }).bounds(stripRight - TAB_ARROW_W, topPos - 18, TAB_ARROW_W, 16).build();
+                tNext.active = endTab < tabs.size();
                 addRenderableWidget(tNext);
             }
         }
@@ -483,6 +538,22 @@ public class LivingBestiaryScreen extends BestiaryScreenBase {
 
     private void drawCenteredNoShadow(GuiGraphicsExtractor g, String text, int cx, int y, int color) {
         g.text(this.font, Component.literal(text), cx - this.font.width(text) / 2, y, color, false);
+    }
+
+    private String compactTabLabel(String fullModId, int maxLabelW) {
+        if (this.font.width(fullModId) <= maxLabelW) return fullModId;
+        int us = fullModId.indexOf('_');
+        if (us > 1 && us + 1 < fullModId.length()) {
+            String prefix = fullModId.substring(0, us + 1);
+            int shared = 0;
+            for (BestiaryTabData t : tabs) {
+                if (t.modId().startsWith(prefix)) shared++;
+            }
+            if (shared > 1) {
+                return fullModId.charAt(0) + "_" + fullModId.substring(us + 1);
+            }
+        }
+        return fullModId;
     }
 
     private String trimToWidth(String text, int maxWidth) {
